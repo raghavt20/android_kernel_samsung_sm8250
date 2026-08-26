@@ -977,8 +977,18 @@ static int qmp_mbox_probe(struct platform_device *pdev)
 	mdev->task = kthread_run(kthread_worker_fn, &mdev->kworker, "qmp_%s",
 								mdev->name);
 
+	/*
+	 * IRQF_NO_SUSPEND was combined with the enable_irq_wake() call below,
+	 * which the kernel's own irq_may_run() (kernel/irq/chip.c) detects
+	 * and logs as "misconfigured IRQ": no_suspend_depth and a wakeup-armed
+	 * irqd are mutually exclusive PM strategies for the same line.
+	 * Verbatim upstream Qualcomm carryover (sm8150/sm8250/sm8350 msm_qmp.c
+	 * all share this); Qualcomm itself dropped IRQF_NO_SUSPEND here
+	 * starting with later chipset generations. enable_irq_wake() alone is
+	 * sufficient for the PM core to manage this as a wakeup source.
+	 */
 	ret = devm_request_irq(&pdev->dev, mdev->rx_irq_line, qmp_irq_handler,
-		IRQF_TRIGGER_RISING | IRQF_NO_SUSPEND | IRQF_SHARED,
+		IRQF_TRIGGER_RISING | IRQF_SHARED,
 		edge_node->name, mdev);
 	if (ret < 0) {
 		qmp_mbox_remove(pdev);
