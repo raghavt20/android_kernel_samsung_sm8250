@@ -49,7 +49,7 @@
 
 static atomic_long_t name_counter;
 
-static inline int is_dma_buf_file(struct file *);
+int is_dma_buf_file(struct file *);
 #include "dma-buf-sysfs-stats.h"
 
 struct dma_buf_list {

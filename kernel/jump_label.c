@@ -453,6 +453,16 @@ void __init jump_label_init(void)
 	cpus_read_unlock();
 }
 
+/*
+ * Entries that live in __init text/data are already flagged via
+ * jump_entry_set_init() above and skipped by jump_label_can_update()
+ * once init is false, so no separate invalidation pass is needed here.
+ * Kept as a callable no-op for callers still expecting this entry point.
+ */
+void __init jump_label_invalidate_initmem(void)
+{
+}
+
 #ifdef CONFIG_MODULES
 
 static enum jump_label_type jump_label_init_type(struct jump_entry *entry)
